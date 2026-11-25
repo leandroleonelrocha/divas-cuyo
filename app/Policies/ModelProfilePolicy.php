@@ -22,6 +22,11 @@ class ModelProfilePolicy
         return $this->isVerifiedAdmin($user);
     }
 
+    public function delete(User $user, ModelProfile $profile): bool
+    {
+        return $this->isVerifiedAdmin($user) && ! $profile->user?->is_admin;
+    }
+
     public function approve(User $user, ModelProfile $profile): bool
     {
         return $this->isVerifiedAdmin($user)

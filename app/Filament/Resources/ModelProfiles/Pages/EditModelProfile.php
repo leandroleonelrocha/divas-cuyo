@@ -10,6 +10,11 @@ class EditModelProfile extends EditRecord
 {
     protected static string $resource = ModelProfileResource::class;
 
+    protected function getHeaderActions(): array
+    {
+        return [ModelProfileResource::deleteProfileAction()];
+    }
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
         return Arr::only($data, [

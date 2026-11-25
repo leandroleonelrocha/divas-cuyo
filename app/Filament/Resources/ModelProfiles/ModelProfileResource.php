@@ -514,6 +514,7 @@ class ModelProfileResource extends Resource
                 \Filament\Actions\ActionGroup::make([
                     EditAction::make()->label('Editar'),
                     ...static::moderationActions(),
+                    static::deleteProfileAction(),
                 ])->label('Más acciones')->icon('heroicon-o-ellipsis-vertical')->iconButton(),
             ])
             ->recordUrl(fn (ModelProfile $record): string => static::getUrl('view', ['record' => $record]));
@@ -522,6 +523,19 @@ class ModelProfileResource extends Resource
     /**
      * @return array<Action>
      */
+    public static function deleteProfileAction(): \Filament\Actions\DeleteAction
+    {
+        return \Filament\Actions\DeleteAction::make()
+            ->label('Eliminar perfil')
+            ->modalHeading('Eliminar perfil definitivamente')
+            ->modalDescription('Se eliminarán el perfil, sus fotos, videos, documentos y registros asociados. La cuenta de acceso se conservará y podrá iniciar una nueva inscripción. Esta acción no se puede deshacer.')
+            ->using(function (ModelProfile $record): bool {
+                app(\App\Services\ModelProfileDeletionService::class)->delete($record, auth()->user());
+
+                return true;
+            });
+    }
+
     public static function moderationActions(): array
     {
         return [
@@ -620,13 +634,15 @@ class ModelProfileResource extends Resource
                 ->color('success')
                 ->requiresConfirmation()
                 ->modalHeading('Publicar perfil')
-                ->modalDescription('El perfil aprobado quedará visible en las superficies públicas previstas.')
+                ->modalDescription(fn (ModelProfile $record): string => app(\App\Services\PublicationPaymentService::class)->hasCurrentPayment($record)
+                    ? 'El perfil aprobado volverá a estar publicado.'
+                    : 'Para publicar este perfil necesitás registrar un pago vigente en la pestaña Pagos.')
+                ->modalSubmitAction(fn (ModelProfile $record) => app(\App\Services\PublicationPaymentService::class)->hasCurrentPayment($record) ? null : false)
                 ->modalSubmitActionLabel('Publicar perfil')
                 ->authorize('publish')
                 ->visible(fn (ModelProfile $record): bool => $record->user?->profile_completion_status === AccountEnrollmentState::ACTIVE
                     && $record->identity_status === 'approved'
                     && $record->review_status === 'approved'
-                    && $record->payments->contains(fn ($payment) => $payment->starts_at->toDateString() <= today()->toDateString() && $payment->expires_at->toDateString() >= today()->toDateString())
                     && ! $record->is_published)
                 ->action(function (ModelProfile $record): void {
                     app(ModelProfileModerationService::class)->publish($record);
