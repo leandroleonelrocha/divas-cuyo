@@ -16,9 +16,28 @@ class ModelProfileModerationService
         return $this->review($profile, 'approved', $reviewer, ['pending', 'rejected']);
     }
 
-    public function reject(ModelProfile $profile, User $reviewer): ModelProfile
+    public function reject(ModelProfile $profile, User $reviewer, ?string $reason = null): ModelProfile
     {
-        return $this->review($profile, 'rejected', $reviewer, ['pending', 'approved']);
+        return $this->review($profile, 'rejected', $reviewer, ['pending', 'approved'], $reason);
+    }
+
+    public function resubmit(ModelProfile $profile, User $owner): void
+    {
+        DB::transaction(function () use ($profile, $owner): void {
+            $locked = $this->lockProfile($profile);
+            abort_unless($locked->user_id === $owner->id && ! $owner->isAdmin(), 403);
+            if ($locked->review_status !== 'rejected') {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'profile' => 'Sólo podés reenviar un perfil rechazado.',
+                ]);
+            }
+            $locked->forceFill([
+                'review_status' => 'pending',
+                'is_published' => false,
+                // Preserve the rejection until an administrator explicitly approves it.
+                'review_rejection_reason' => $locked->review_rejection_reason ?: 'Rechazo anterior sin motivo registrado.',
+            ])->save();
+        });
     }
 
     public function publish(ModelProfile $profile): ModelProfile
@@ -62,9 +81,9 @@ class ModelProfileModerationService
     /**
      * @param  array<int, string>  $allowedStatuses
      */
-    private function review(ModelProfile $profile, string $status, User $reviewer, array $allowedStatuses): ModelProfile
+    private function review(ModelProfile $profile, string $status, User $reviewer, array $allowedStatuses, ?string $reason = null): ModelProfile
     {
-        return DB::transaction(function () use ($profile, $status, $reviewer, $allowedStatuses): ModelProfile {
+        return DB::transaction(function () use ($profile, $status, $reviewer, $allowedStatuses, $reason): ModelProfile {
             $lockedProfile = $this->lockProfile($profile);
 
             if (! in_array($lockedProfile->review_status, $allowedStatuses, true)) {
@@ -77,6 +96,7 @@ class ModelProfileModerationService
 
             $lockedProfile->forceFill([
                 'review_status' => $status,
+                'review_rejection_reason' => $status === 'rejected' ? (trim((string) $reason) ?: null) : null,
                 'is_published' => $status === 'rejected' ? false : $lockedProfile->is_published,
                 'reviewed_at' => now(),
                 'reviewed_by' => $reviewer->getKey(),
@@ -85,6 +105,7 @@ class ModelProfileModerationService
             app(ModelNotificationService::class)->record(
                 $lockedProfile,
                 $status === 'approved' ? ModelNotificationType::ProfileApproved : ModelNotificationType::ProfileRejected,
+                $lockedProfile->review_rejection_reason,
             );
 
             return $profile->refresh();

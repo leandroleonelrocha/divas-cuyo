@@ -22,6 +22,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
@@ -165,6 +166,7 @@ class ModelProfileResource extends Resource
                                 ->badge()
                                 ->formatStateUsing(fn (string $state): string => static::identityStatusLabel($state))
                                 ->color(fn (string $state): string => static::identityStatusColor($state)),
+                            TextEntry::make('review_rejection_reason')->label('Motivo del rechazo del perfil')->placeholder('Sin motivo registrado'),
                             TextEntry::make('user.email_verified_at')
                                 ->label('Email verificado')
                                 ->state(fn (ModelProfile $record): string => $record->user?->email_verified_at ? 'Verificado' : 'No verificado')
@@ -442,10 +444,10 @@ class ModelProfileResource extends Resource
                     ->url(fn (ModelProfile $record) => static::getUrl('view', ['record' => $record])),
                 TextColumn::make('review_summary')
                     ->label('Revisión')
-                    ->state(fn (ModelProfile $record) => count(ModelReviewQueue::labels($record)) ? 'Pendiente' : 'Sin tareas')
+                    ->state(fn (ModelProfile $record) => $record->review_status === 'rejected' ? 'Rechazado' : (count(ModelReviewQueue::labels($record)) ? 'Pendiente' : 'Sin tareas'))
                     ->badge()
-                    ->color(fn (string $state) => $state === 'Pendiente' ? 'warning' : 'gray')
-                    ->tooltip(fn (ModelProfile $record) => implode(' · ', ModelReviewQueue::labels($record)) ?: 'No hay tareas administrativas pendientes'),
+                    ->color(fn (string $state) => match ($state) { 'Rechazado' => 'danger', 'Pendiente' => 'warning', default => 'gray' })
+                    ->tooltip(fn (ModelProfile $record) => $record->review_status === 'rejected' ? ($record->review_rejection_reason ?: 'Perfil rechazado sin motivo registrado') : (implode(' · ', ModelReviewQueue::labels($record)) ?: 'No hay tareas administrativas pendientes')),
                 TextColumn::make('is_published')
                     ->label('Publicación')
                     ->badge()
@@ -548,10 +550,10 @@ class ModelProfileResource extends Resource
                 ->icon(Heroicon::OutlinedBanknotes)
                 ->authorize('update')
                 ->form([
-                    TextInput::make('paid_at')->label('Fecha de pago')->required()->default(now()->toDateString()),
+                    DatePicker::make('paid_at')->label('Fecha de pago')->native(false)->displayFormat('d-m-Y')->format('Y-m-d')->required()->default(today()),
                     TextInput::make('amount')->label('Importe')->numeric()->minValue(0.01)->required(),
                     TextInput::make('period_days')->label('Período (días)')->integer()->minValue(1)->required()->default(30),
-                    TextInput::make('starts_at')->label('Inicio')->required()->default(now()->toDateString()),
+                    DatePicker::make('starts_at')->label('Inicio')->native(false)->displayFormat('d-m-Y')->format('Y-m-d')->required()->default(today()),
                     Textarea::make('internal_note')->label('Observación interna')->maxLength(5000),
                 ])
                 ->action(function (ModelProfile $record, array $data): void {
@@ -580,6 +582,17 @@ class ModelProfileResource extends Resource
                 ->visible(fn (ModelProfile $record): bool => $record->user?->profile_completion_status === AccountEnrollmentState::PENDING)
                 ->action(fn (ModelProfile $record) => app(AccountEnrollmentState::class)->finishReview($record->user, auth()->user()))
                 ->successNotificationTitle('Acceso al panel habilitado'),
+            Action::make('approve')
+                ->label('Aprobar perfil')
+                ->color('success')
+                ->requiresConfirmation()
+                ->modalDescription('El perfil quedará aprobado. Para hacerlo visible deberás publicarlo por separado.')
+                ->authorize('approve')
+                ->visible(fn (ModelProfile $record): bool => $record->user?->profile_completion_status === AccountEnrollmentState::ACTIVE
+                    && $record->identity_status === 'approved'
+                    && in_array($record->review_status, ['pending', 'rejected'], true))
+                ->action(fn (ModelProfile $record) => app(ModelProfileModerationService::class)->approve($record, auth()->user()))
+                ->successNotificationTitle('Perfil aprobado'),
             Action::make('reject')
                 ->label('Rechazar perfil')
                 ->color('danger')
@@ -587,12 +600,13 @@ class ModelProfileResource extends Resource
                 ->modalHeading('Rechazar perfil')
                 ->modalDescription('El perfil quedará rechazado y se retirará de la publicación.')
                 ->modalSubmitActionLabel('Rechazar perfil')
+                ->schema([Textarea::make('reason')->label('Motivo del rechazo')->required()->maxLength(5000)])
                 ->authorize('reject')
                 ->visible(fn (ModelProfile $record): bool => $record->user?->profile_completion_status === AccountEnrollmentState::ACTIVE
                     && $record->identity_status === 'approved'
                     && in_array($record->review_status, ['pending', 'approved'], true))
-                ->action(function (ModelProfile $record): void {
-                    app(ModelProfileModerationService::class)->reject($record, auth()->user());
+                ->action(function (ModelProfile $record, array $data): void {
+                    app(ModelProfileModerationService::class)->reject($record, auth()->user(), $data['reason']);
                 })
                 ->successNotificationTitle('Perfil rechazado'),
             Action::make('approveIdentity')

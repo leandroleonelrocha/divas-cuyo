@@ -50,6 +50,7 @@ class ModelProfile extends Model
 
     protected $hidden = [
         'privateDetails',
+        'review_rejection_reason',
     ];
 
     protected function casts(): array

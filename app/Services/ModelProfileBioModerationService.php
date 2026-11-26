@@ -37,18 +37,22 @@ class ModelProfileBioModerationService
         $this->assertOwner($profile, $owner);
 
         return DB::transaction(function () use ($bio, $profile, $content): ModelProfileBio {
+            $lockedProfile = ModelProfile::query()->whereKey($profile->getKey())->lockForUpdate()->firstOrFail();
             $lockedBio = ModelProfileBio::query()->whereKey($bio->getKey())->lockForUpdate()->firstOrFail();
-            if ($lockedBio->status !== 'rejected') {
+            if ($lockedProfile->bios()->latest('id')->value('id') !== $lockedBio->id) {
                 throw ValidationException::withMessages([
-                    'content' => 'Sólo se puede corregir una biografía rechazada.',
+                    'content' => 'La biografía cambió. Recargá la página para editar el texto más reciente.',
                 ]);
             }
 
-            $lockedProfile = ModelProfile::query()->whereKey($profile->getKey())->lockForUpdate()->firstOrFail();
-            if ($lockedProfile->bios()->where('status', 'pending')->exists()) {
-                throw ValidationException::withMessages([
-                    'content' => 'Ya existe una biografía pendiente de aprobación.',
-                ]);
+            if ($lockedBio->status === 'pending') {
+                $lockedBio->update(['content' => $content]);
+
+                return $lockedBio->refresh();
+            }
+
+            if (! in_array($lockedBio->status, ['approved', 'rejected'], true)) {
+                throw ValidationException::withMessages(['content' => 'Esta biografía no se puede editar.']);
             }
 
             return $lockedProfile->bios()->create([

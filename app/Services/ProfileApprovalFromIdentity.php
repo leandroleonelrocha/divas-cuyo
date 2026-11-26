@@ -11,6 +11,7 @@ class ProfileApprovalFromIdentity
     {
         if ($profile->identity_status !== 'approved'
             || $profile->review_status !== 'pending'
+            || $profile->review_rejection_reason !== null
             || $profile->user?->profile_completion_status !== AccountEnrollmentState::ACTIVE
             || blank($profile->stage_name) || blank($profile->slug)
             || ! app(ProfileCompletionService::class)->isComplete($profile->user)) {

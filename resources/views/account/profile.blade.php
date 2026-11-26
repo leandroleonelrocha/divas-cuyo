@@ -6,6 +6,7 @@
     <title>Editar perfil · Divas Cuyo</title>
     @vite('resources/css/styles.css')
     <script src="{{ asset('js/notifications.js') }}" defer></script>
+    <script src="{{ asset('js/private-phone.js') }}" defer></script>
 </head>
 <body class="account-mobile-navigation account-page account-dashboard-page profile-page">
 <div class="account-app-shell">
@@ -52,6 +53,7 @@
     <form method="POST" action="{{ route('account.profile.update') }}" class="profile-form">
         @csrf
         @method('PATCH')
+        <input type="hidden" name="section" value="private">
         <p class="profile-help">Los campos marcados con * son obligatorios. Los demás son opcionales, salvo que se indique lo contrario.</p>
 
         <section class="account-card" aria-labelledby="private-details-title">
@@ -70,13 +72,18 @@
                 <label><span>Nombre real <x-account.required-field /></span> <input name="real_first_name" value="{{ old('real_first_name', $privateDetails?->real_first_name) }}" required></label>
                 <label><span>Apellido real <x-account.required-field /></span> <input name="real_last_name" value="{{ old('real_last_name', $privateDetails?->real_last_name) }}" required></label>
                 <label><span>Fecha de nacimiento <x-account.required-field /></span> <input type="date" name="birth_date" value="{{ old('birth_date', $privateDetails?->birth_date?->format('Y-m-d')) }}" required></label>
-                <label>Altura real (cm) <input type="number" name="real_height_cm" min="80" max="250" value="{{ old('real_height_cm', $privateDetails?->real_height_cm) }}"></label>
-                <label>Peso real (kg) <input type="number" step="0.01" name="real_weight_kg" min="20" max="400" value="{{ old('real_weight_kg', $privateDetails?->real_weight_kg) }}"></label>
-                <label>Medidas reales <input name="real_measurements" value="{{ old('real_measurements', $privateDetails?->real_measurements) }}"></label>
                 <label>Teléfono privado <input type="tel" inputmode="numeric" pattern="[0-9]+" maxlength="50" title="Ingresá solo números, sin espacios ni signos." placeholder="Ej.: 5492611234567" name="private_phone" value="{{ old('private_phone', $privateDetails?->private_phone) }}"></label>
             </div>
+            <div class="profile-form-actions">
+                <button type="submit" class="account-primary-action">Guardar información privada</button>
+            </div>
         </section>
+    </form>
 
+    <form method="POST" action="{{ route('account.profile.update') }}" class="profile-form">
+        @csrf
+        @method('PATCH')
+        <input type="hidden" name="section" value="public">
         <section class="account-card" aria-labelledby="public-details-title">
             <div class="account-section-heading">
                 <div>
@@ -173,69 +180,65 @@
                 </label>
             </div>
             <p class="profile-help">La edad pública puede ser como máximo tu edad real y hasta cinco años menor. La ubicación es aproximada; no ingreses un domicilio exacto.</p>
+            <div class="profile-form-actions">
+                <button type="submit" class="account-primary-action">Guardar datos públicos</button>
+            </div>
         </section>
-
-        <div class="profile-form-actions">
-            <button type="submit" class="account-primary-action">Guardar información</button>
-        </div>
     </form>
 
     @php
-        $pendingBio = $profile->bios->firstWhere('status', 'pending');
-        $latestRejectedBio = $profile->bios->firstWhere('status', 'rejected');
+        $editableBio = $profile->bios->sortByDesc('id')->first() ?? $profile->currentBio;
+        $editingBio = ! $editableBio || $errors->has('content');
     @endphp
-    <section class="account-card" aria-labelledby="bio-title">
+    <section class="account-card" aria-labelledby="bio-title" data-bio-editor>
         <div class="account-section-heading">
             <div>
                 <p class="account-kicker">Presentación</p>
                 <h2 id="bio-title">Biografía</h2>
             </div>
-            @if ($pendingBio)
-                <span class="account-badge account-badge-pending">Pendiente de aprobación</span>
-            @elseif ($profile->currentBio)
-                <span class="account-badge account-badge-success">Aprobada</span>
+            @if ($editableBio)
+                <div class="profile-bio-heading-actions">
+                <span class="account-badge {{ $editableBio->status === 'approved' ? 'account-badge-success' : 'account-badge-pending' }}">
+                    {{ match ($editableBio->status) { 'approved' => 'Aprobada', 'rejected' => 'Requiere corrección', default => 'Pendiente de aprobación' } }}
+                </span>
+
+                <button type="button" class="account-secondary-action" data-bio-edit aria-label="Editar biografía" aria-controls="bio-edit-form" aria-expanded="{{ $editingBio ? 'true' : 'false' }}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m16 3 5 5M4 16l12-12a3.5 3.5 0 0 1 5 5L9 21l-6 1z"/></svg>
+                    Editar biografía
+                </button>
+                </div>
             @endif
         </div>
-
-        @if ($profile->currentBio)
-            <div class="profile-bio-preview">
-                <p class="profile-help">Biografía pública actual</p>
-                <p>{{ $profile->currentBio->content }}</p>
+        @if ($editableBio?->status === 'rejected')
+            <div class="profile-feedback profile-feedback-error" role="alert">
+                <strong>Motivo del rechazo:</strong>
+                <p>{{ $editableBio->rejection_reason }}</p>
             </div>
-        @elseif (! $pendingBio && ! $latestRejectedBio)
-            <p class="profile-empty-state">Todavía no tenés una biografía aprobada.</p>
         @endif
+        @if ($editableBio)
+            <div class="profile-bio-preview" data-bio-preview @if ($editingBio) hidden @endif>
+                <p style="white-space: pre-wrap">{{ $editableBio->content }}</p>
 
-        @if ($pendingBio)
-            <div class="profile-bio-preview">
-                <p class="profile-help">Nueva versión pendiente; todavía no es pública.</p>
-                <p>{{ $pendingBio->content }}</p>
             </div>
-            @if ($latestRejectedBio)
-                <div class="profile-feedback profile-feedback-error" role="alert">
-                    <strong>Motivo del rechazo anterior:</strong>
-                    <p>{{ $latestRejectedBio->rejection_reason }}</p>
-                </div>
-            @endif
-        @else
-            @if ($latestRejectedBio)
-                <div class="profile-feedback profile-feedback-error" role="alert">
-                    <strong>Tu última biografía fue rechazada.</strong>
-                    <p>{{ $latestRejectedBio->rejection_reason }}</p>
-                </div>
-            @endif
-            <form method="POST" action="{{ route('account.profile.bios.store') }}" class="profile-fields">
-                @csrf
+        @endif
+        <form id="bio-edit-form" method="POST" action="{{ $editableBio ? route('account.profile.bios.update', $editableBio) : route('account.profile.bios.store') }}" @if (! $editingBio) hidden @endif>
+            @csrf
+            @if ($editableBio) @method('PATCH') @endif
+            <div class="profile-fields">
                 <label>Texto de presentación
-                    <textarea name="content" rows="7" minlength="10" maxlength="5000" required>{{ old('content', $latestRejectedBio?->content) }}</textarea>
+                    <textarea name="content" rows="7" minlength="10" maxlength="5000" required>{{ old('content', $editableBio?->content) }}</textarea>
                 </label>
                 <div class="profile-form-actions profile-form-actions-full">
-                    <button type="submit" class="account-secondary-action">Enviar biografía a aprobación</button>
+                    <button type="submit" class="account-secondary-action">{{ $editableBio ? 'Guardar cambios y enviar a revisión' : 'Enviar biografía a aprobación' }}</button>
+                    @if ($editableBio)
+                        <button type="button" class="account-secondary-action" data-bio-cancel>Cancelar</button>
+                    @endif
                 </div>
-            </form>
-        @endif
-        <p class="profile-help">Las nuevas versiones se revisan antes de reemplazar la biografía pública actual.</p>
+            </div>
+        </form>
+        <p class="profile-help">{{ $profile->currentBio && $editableBio?->status !== 'approved' ? 'Tus cambios están en revisión. Mientras tanto, se mantiene publicada la biografía aprobada.' : 'Los cambios se revisan antes de mostrarse públicamente.' }}</p>
     </section>
+    <script src="{{ asset('js/profile-bio-editor.js') }}" defer></script>
 
     <section class="account-card" aria-labelledby="physical-details-title">
         <div class="account-section-heading">
@@ -252,12 +255,48 @@
             @csrf
             <label>Altura (cm) <input type="number" name="height_cm" min="80" max="250" value="{{ old('height_cm', $profile->height_cm) }}" required></label>
             <label>Peso (kg) <input type="number" step="0.01" name="weight_kg" min="20" max="400" value="{{ old('weight_kg', $profile->weight_kg) }}" required></label>
-            <label>Medidas <input name="measurements" value="{{ old('measurements', $profile->measurements) }}" required></label>
-            <label>Color de ojos <input name="eye_color" value="{{ old('eye_color', $profile->eye_color) }}" required></label>
-            <label>Color de cabello <input name="hair_color" value="{{ old('hair_color', $profile->hair_color) }}"></label>
-            <label>Color de piel <input name="skin_color" value="{{ old('skin_color', $profile->skin_color) }}"></label>
-            <label>Tipo de cuerpo <input name="body_type" value="{{ old('body_type', $profile->body_type) }}"></label>
-            <label>Nacionalidad/origen <input name="nationality" value="{{ old('nationality', $profile->nationality) }}" required></label>
+            @php
+                $savedMeasurements = old('measurements', $profile->measurements);
+                $measurementParts = \App\Support\BodyMeasurements::parse(is_string($savedMeasurements) ? $savedMeasurements : null);
+            @endphp
+            <fieldset class="profile-measurements-group" aria-describedby="body-measurements-help">
+                <legend>Medidas corporales</legend>
+                <p class="profile-help" id="body-measurements-help">Ingresá tus medidas en centímetros</p>
+                <div class="profile-measurements-fields">
+                    @foreach (['bust_cm' => 'Busto', 'waist_cm' => 'Cintura', 'hips_cm' => 'Cadera'] as $field => $label)
+                        <label>{{ $label }} (cm)
+                            <input type="number" name="{{ $field }}" min="1" max="300" step="1" inputmode="numeric" value="{{ old($field, $measurementParts[$field] ?? '') }}" required>
+                        </label>
+                    @endforeach
+                </div>
+                @if (filled($savedMeasurements) && ! $measurementParts)
+                    <p class="profile-help">Medidas anteriores: {{ is_string($savedMeasurements) ? $savedMeasurements : '' }}. Completá los tres campos para actualizarlas.</p>
+                @endif
+            </fieldset>
+            <div class="profile-physical-colors">
+                <label>Color de ojos <input name="eye_color" value="{{ old('eye_color', $profile->eye_color) }}" required></label>
+                <label>Color de cabello <input name="hair_color" value="{{ old('hair_color', $profile->hair_color) }}"></label>
+                <label>Color de piel <input name="skin_color" value="{{ old('skin_color', $profile->skin_color) }}"></label>
+            </div>
+            @php
+                $bodyTypeOptions = \App\Enums\ModelBodyType::options();
+                $selectedBodyType = old('body_type', $profile->body_type);
+                $unlistedBodyType = filled($selectedBodyType) && ! array_key_exists($selectedBodyType, $bodyTypeOptions);
+            @endphp
+            <label>Tipo de cuerpo
+                <select name="body_type" @required($unlistedBodyType)>
+                    <option value="" @selected(blank($selectedBodyType))>Sin especificar</option>
+                    @if ($unlistedBodyType)
+                        <option value="" selected disabled>Seleccioná una opción de la lista</option>
+                    @endif
+                    @foreach ($bodyTypeOptions as $value => $label)
+                        <option value="{{ $value }}" @selected($selectedBodyType === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                @if ($unlistedBodyType)
+                    <span class="profile-help">Valor anterior: {{ $selectedBodyType }}. Elegí una categoría para actualizarlo.</span>
+                @endif
+            </label>
             <div class="profile-form-actions profile-form-actions-full">
                 <button type="submit" class="account-secondary-action">Enviar cambios físicos a revisión</button>
             </div>

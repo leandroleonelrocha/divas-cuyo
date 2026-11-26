@@ -96,6 +96,8 @@ class ViewModelProfile extends ViewRecord
 
         return $schema->components([
             \Filament\Schemas\Components\Section::make('Contacto e inscripción')->compact()->columns(2)->schema([
+                \Filament\Infolists\Components\TextEntry::make('review_status')->label('Revisión del perfil')->formatStateUsing(fn ($state) => match ($state) { 'rejected' => 'Rechazado', 'approved' => 'Aprobado', default => 'Pendiente de revisión' }),
+                \Filament\Infolists\Components\TextEntry::make('review_rejection_reason')->label('Motivo del rechazo')->placeholder('Sin motivo registrado'),
                 \Filament\Infolists\Components\TextEntry::make('name')->formatStateUsing(fn (?string $state): string => mb_convert_case($state ?? '', MB_CASE_TITLE, 'UTF-8'))->label('Nombre de registro'),
                 \Filament\Infolists\Components\TextEntry::make('whatsapp')->label('WhatsApp')->copyable(),
                 \Filament\Infolists\Components\TextEntry::make('user.email_verified_at')->label('Correo verificado')->dateTime('d/m/Y H:i')->placeholder('No verificado'),
@@ -182,7 +184,7 @@ class ViewModelProfile extends ViewRecord
         $record = $this->getRecord();
         $tasks = [];
         foreach (\App\Filament\Resources\ModelProfiles\ModelReviewQueue::labels($record) as $label) {
-            if (str_contains($label, 'Inscripción') || str_contains($label, 'Identidad')) {
+            if (str_contains($label, 'Inscripción') || str_contains($label, 'Identidad') || str_contains($label, 'Perfil reenviado')) {
                 $tasks[] = ['label' => $label, 'count' => 1, 'relation' => str_contains($label, 'Identidad') ? 'identity' : '', 'anchor' => ''];
             }
         }
@@ -256,7 +258,7 @@ class ViewModelProfile extends ViewRecord
                 $this->approvePendingAction()
                     ->visible(fn (): bool => app(\App\Services\PendingContentApproval::class)->items($this->getRecord(), auth()->user()) !== []),
                 ...array_map(function ($action) {
-                if (in_array($action->getName(), ['publish', 'unpublish'], true)) {
+                if (in_array($action->getName(), ['publish', 'unpublish', 'approve', 'reject'], true)) {
                     return $action;
                 }
                 return $action->hidden(fn () => (string) $this->activeRelationManager !== match ($action->getName()) {

@@ -156,3 +156,5 @@
     <div data-mobile-menu-content></div>
 </dialog>
 <script src="{{ asset('js/dashboard-mobile.js') }}?v={{ filemtime(public_path('js/dashboard-mobile.js')) }}" defer></script>
+
+@include('account.partials.profile-review-status')

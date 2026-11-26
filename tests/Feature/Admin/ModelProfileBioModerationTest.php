@@ -95,4 +95,41 @@ class ModelProfileBioModerationTest extends TestCase
             ->assertMountedActionModalSee($content)
             ->assertMountedActionModalSee('Pendiente');
     }
+    public function test_admin_can_approve_from_the_reading_modal(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $owner = User::factory()->create();
+        $bio = $owner->modelProfile->bios()->create(['content' => 'Texto completo para aprobar.', 'status' => 'pending']);
+        Livewire::actingAs($admin)->test(ModelProfileBiosRelationManager::class, [
+            'ownerRecord' => $owner->modelProfile, 'pageClass' => ViewModelProfile::class,
+        ])->mountTableAction('viewBioContent', $bio->id)
+            ->assertMountedActionModalSee('Aprobar')->assertMountedActionModalSee('Rechazar')
+            ->unmountAction()
+            ->callAction([
+                \Filament\Actions\Testing\TestAction::make('viewBioContent')->table($bio),
+                \Filament\Actions\Testing\TestAction::make('approve'),
+            ])->assertHasNoActionErrors();
+        $this->assertSame('approved', $bio->fresh()->status);
+        $this->assertSame($bio->id, $owner->modelProfile->fresh()->current_bio_id);
+    }
+
+    public function test_rejection_from_reading_modal_requires_reason(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $owner = User::factory()->create();
+        $bio = $owner->modelProfile->bios()->create(['content' => 'Texto completo para revisar.', 'status' => 'pending']);
+        $actions = [
+            \Filament\Actions\Testing\TestAction::make('viewBioContent')->table($bio),
+            \Filament\Actions\Testing\TestAction::make('reject'),
+        ];
+        $page = Livewire::actingAs($admin)->test(ModelProfileBiosRelationManager::class, [
+            'ownerRecord' => $owner->modelProfile, 'pageClass' => ViewModelProfile::class,
+        ]);
+        $page->callAction($actions, data: ['reason' => ''])->assertHasActionErrors(['reason' => 'required']);
+        $this->assertSame('pending', $bio->fresh()->status);
+        $page->setActionData(['reason' => 'Corregí la presentación.'])->callMountedAction()->assertHasNoActionErrors();
+        $this->assertSame('rejected', $bio->fresh()->status);
+        $this->assertSame('Corregí la presentación.', $bio->fresh()->rejection_reason);
+    }
+
 }

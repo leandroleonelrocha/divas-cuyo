@@ -27,17 +27,16 @@ class AccountProfileUpdateRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'real_first_name' => ['required', 'string', 'max:100'],
             'real_last_name' => ['required', 'string', 'max:100'],
             'birth_date' => ['required', 'date', 'before_or_equal:today'],
-            'real_height_cm' => ['nullable', 'integer', 'between:80,250'],
-            'real_weight_kg' => ['nullable', 'numeric', 'between:20,400'],
-            'real_measurements' => ['nullable', 'string', 'max:100'],
             'private_phone' => ['nullable', 'string', 'max:50', 'regex:/^[0-9]+$/D'],
             'slug' => ['prohibited'],
             'stage_name' => ['required', 'string', 'max:100'],
-            'public_age' => ['nullable', 'integer', 'between:18,120', new ValidPublicAge($this->input('birth_date'))],
+            'public_age' => ['nullable', 'integer', 'between:18,120', new ValidPublicAge($this->input('section') === 'public'
+                ? $this->user()?->modelProfile?->privateDetails?->birth_date?->toDateString()
+                : $this->input('birth_date'))],
             'show_age' => ['required', 'boolean'],
             'nationality' => ['required', 'string', 'max:100'],
             // Optional for backwards-compatible clients that predate US2; the
@@ -66,5 +65,15 @@ class AccountProfileUpdateRequest extends FormRequest
             'approximate_latitude' => ['sometimes', 'nullable', 'numeric', 'between:-90,90'],
             'approximate_longitude' => ['sometimes', 'nullable', 'numeric', 'between:-180,180'],
         ];
+
+        $privateFields = ['real_first_name', 'real_last_name', 'birth_date', 'private_phone'];
+        $section = $this->input('section');
+        if ($section === 'private') {
+            $rules = array_intersect_key($rules, array_flip($privateFields));
+        } elseif ($section === 'public') {
+            $rules = array_diff_key($rules, array_flip($privateFields));
+        }
+
+        return ['section' => ['sometimes', 'required', 'in:private,public']] + $rules;
     }
 }

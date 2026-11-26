@@ -25,6 +25,8 @@ class ModelProfilePhysicalModerationService
 
             return $lockedProfile->physicalRevisions()->create([
                 ...$data,
+                // Retain the legacy snapshot column; nationality is edited only in public details.
+                'nationality' => $lockedProfile->nationality ?? '',
                 'status' => 'pending',
                 'submitted_by' => $submitter->getKey(),
                 'reviewed_at' => null,
@@ -99,7 +101,6 @@ class ModelProfilePhysicalModerationService
             'hair_color' => $revision->hair_color,
             'skin_color' => $revision->skin_color,
             'body_type' => $revision->body_type,
-            'nationality' => $revision->nationality,
         ];
     }
 }

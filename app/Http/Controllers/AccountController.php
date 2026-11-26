@@ -15,6 +15,14 @@ use Illuminate\Support\Facades\Gate;
 
 class AccountController extends Controller
 {
+    public function resubmitProfile(Request $request, \App\Services\ModelProfileModerationService $moderation)
+    {
+        $profile = $request->user()->modelProfile()->firstOrFail();
+        $moderation->resubmit($profile, $request->user());
+
+        return to_route('account.dashboard')->with('status', 'Tu perfil fue enviado nuevamente a revisión.');
+    }
+
     public function dashboard(Request $request)
     {
         $user = $request->user()->refresh()->load('modelProfile.province', 'modelProfile.locality', 'modelProfile.publicationType', 'modelProfile.currentBio', 'modelProfile.currentPayment', 'modelProfile.payments');

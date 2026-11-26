@@ -91,6 +91,12 @@ body {
 .account-help { margin-top: 18px; color: var(--color-muted); font-size: 13px; }
 .account-subtitle { margin: 24px 0 0; color: var(--color-ink); font-size: 16px; }
 .account-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+.profile-bio-heading-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+.profile-bio-heading-actions .account-badge,
+.profile-bio-heading-actions .account-secondary-action { display: inline-flex; align-items: center; align-self: center; box-sizing: border-box; min-height: 28px; padding: 4px 8px; font-size: 12px; line-height: 18px; border-radius: 999px; white-space: nowrap; }
+.profile-bio-heading-actions .account-secondary-action { width: auto; gap: 5px; padding: 3px 8px; }
+.profile-bio-heading-actions .account-secondary-action svg { width: 14px; height: 14px; }
+
 .account-section-heading .account-kicker { margin-bottom: 7px; }
 .account-heading-note { color: var(--color-light); font-size: 13px; }
 .account-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; margin: 0; }
@@ -206,6 +212,7 @@ body {
 .profile-pending-note { margin-top: 18px; margin-bottom: 0; color: #92400e; }
 .profile-form-actions { display: flex; justify-content: flex-end; }
 .profile-form-actions-full { grid-column: 1 / -1; }
+[aria-labelledby="private-details-title"] > .profile-form-actions { margin-top: 24px; }
 
 @media (max-width: 700px) {
   .profile-fields { grid-template-columns: 1fr; }
@@ -2510,3 +2517,18 @@ textarea {
 .account-confirm-actions [data-confirm] { background:#c8102e; color:#fff; border-color:#c8102e; font-weight:600; }
 .account-confirm-actions button:focus-visible { outline:3px solid #c8102e; outline-offset:3px; }
 @media(max-width:400px) { .account-confirm { padding:20px; } .account-confirm-actions { flex-direction:column-reverse; } }
+
+/* Physical details: full-width groups share the form's existing input styles. */
+.profile-measurements-group { grid-column: 1 / -1; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.profile-measurements-group legend { width: 100%; margin: 0 0 6px; padding: 0; color: var(--color-ink); font-size: 16px; font-weight: 700; }
+.profile-measurements-fields,
+.profile-physical-colors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.profile-physical-colors { grid-column: 1 / -1; min-width: 0; }
+.profile-measurements-fields > label,
+.profile-physical-colors > label { min-width: 0; }
+.profile-measurements-group .profile-help { margin: 0 0 14px; }
+.profile-measurements-fields + .profile-help { margin: 12px 0 0; }
+@media (max-width: 480px) {
+    .profile-measurements-fields,
+    .profile-physical-colors { grid-template-columns: 1fr; }
+}

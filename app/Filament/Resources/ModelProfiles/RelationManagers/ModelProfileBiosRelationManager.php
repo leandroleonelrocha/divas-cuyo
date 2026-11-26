@@ -62,6 +62,10 @@ class ModelProfileBiosRelationManager extends RelationManager
                             ->modalHeading('Biografía completa')
                             ->modalContent(fn (ModelProfileBio $record) => view('filament.bio-content-modal', ['bio' => $record]))
                             ->modalSubmitAction(false)
+                            ->extraModalFooterActions(fn (ModelProfileBio $record): array => array_map(
+                                fn (Action $action): Action => $action->record($record)->cancelParentActions(),
+                                $this->moderationActions(),
+                            ))
                             ->modalCancelActionLabel('Cerrar')
                             ->modalWidth('2xl'),
                     ),
@@ -94,7 +98,16 @@ class ModelProfileBiosRelationManager extends RelationManager
                     ->placeholder('—')
                     ->limit(80),
             ])
-            ->recordActions([
+            ->recordActions($this->moderationActions())
+            ->defaultSort('created_at', 'desc')
+            ->emptyStateHeading('No hay biografías')
+            ->emptyStateDescription('Las versiones enviadas por la modelo aparecerán aquí.');
+    }
+    /** @return array<Action> */
+    private function moderationActions(): array
+    {
+        return [
+
                 Action::make('approve')
                     ->label('Aprobar')
                     ->color('success')
@@ -121,9 +134,7 @@ class ModelProfileBiosRelationManager extends RelationManager
                         app(ModelProfileBioModerationService::class)->reject($record, auth()->user(), $data['reason']);
                     })
                     ->successNotificationTitle('Biografía rechazada'),
-            ])
-            ->defaultSort('created_at', 'desc')
-            ->emptyStateHeading('No hay biografías')
-            ->emptyStateDescription('Las versiones enviadas por la modelo aparecerán aquí.');
+        ];
     }
+
 }

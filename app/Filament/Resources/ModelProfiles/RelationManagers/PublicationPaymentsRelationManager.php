@@ -17,11 +17,11 @@ class PublicationPaymentsRelationManager extends RelationManager
     {
         return $table
             ->columns([
-                TextColumn::make('paid_at')->label('Fecha de pago')->date('d/m/Y')->sortable(),
+                TextColumn::make('paid_at')->label('Fecha de pago')->date('d-m-Y')->sortable(),
                 TextColumn::make('amount')->label('Importe')->money('ARS')->sortable(),
                 TextColumn::make('period_days')->label('Período')->suffix(' días'),
-                TextColumn::make('starts_at')->label('Inicio')->date('d/m/Y'),
-                TextColumn::make('expires_at')->label('Vencimiento')->date('d/m/Y')->sortable(),
+                TextColumn::make('starts_at')->label('Inicio')->date('d-m-Y'),
+                TextColumn::make('expires_at')->label('Vencimiento')->date('d-m-Y')->sortable(),
                 TextColumn::make('registeredBy.email')->label('Registrado por'),
                 TextColumn::make('internal_note')->label('Observación')->limit(50),
             ])

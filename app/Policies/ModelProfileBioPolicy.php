@@ -21,7 +21,7 @@ class ModelProfileBioPolicy
     {
         return $user->hasVerifiedEmail()
             && (int) $bio->modelProfile?->user_id === (int) $user->getKey()
-            && $bio->status === 'rejected';
+            && in_array($bio->status, ['pending', 'approved', 'rejected'], true);
     }
 
     public function approve(User $user, ModelProfileBio $bio): bool

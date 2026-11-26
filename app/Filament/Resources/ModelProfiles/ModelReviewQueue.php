@@ -23,7 +23,9 @@ class ModelReviewQueue
             'pending' => $query->where(fn (Builder $q) => $q
                 ->where(fn (Builder $q) => PendingEnrollments::filter($q))
                 ->orWhere(fn (Builder $q) => PendingIdentities::filter($q))
-                ->orWhere(fn (Builder $q) => PendingContent::filter($q))),
+                ->orWhere(fn (Builder $q) => PendingContent::filter($q))
+                ->orWhere(fn (Builder $q) => $q->where('review_status', 'pending')->whereNotNull('review_rejection_reason')
+                    ->whereHas('user', fn (Builder $u) => $u->where('is_admin', false)->where('profile_completion_status', AccountEnrollmentState::ACTIVE)))),
             default => $query,
         };
     }
@@ -35,6 +37,9 @@ class ModelReviewQueue
         }
         if ($record->user?->profile_completion_status !== AccountEnrollmentState::ACTIVE) {
             return [];
+        }
+        if ($record->review_status === 'pending' && $record->review_rejection_reason !== null) {
+            return ['Perfil reenviado a revisión'];
         }
         if ($record->identity_status === 'pending') {
             return ['Identidad por verificar'];

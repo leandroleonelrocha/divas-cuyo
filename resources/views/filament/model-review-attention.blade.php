@@ -19,7 +19,7 @@
     $steps = app(\App\Services\AdminProfileProcess::class)->steps($record);
     $priority = $tasks[0] ?? null;
     $priorityLabel = $priority ? match ((string) $priority['relation']) {
-        'identity' => 'Revisar identidad', '0' => 'Revisar contenido', default => 'Revisar inscripción',
+        'identity' => 'Revisar identidad', '0' => 'Revisar contenido', default => str_contains($priority['label'], 'Perfil reenviado') ? 'Revisar perfil' : 'Revisar inscripción',
     } : null;
 @endphp
 <section class="admin-process-strip" aria-labelledby="admin-process-heading" wire:poll.15s="$refresh">

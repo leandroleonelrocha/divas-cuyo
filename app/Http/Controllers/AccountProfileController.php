@@ -72,7 +72,11 @@ class AccountProfileController extends Controller
             $request->validated(),
         );
 
-        return to_route('account.profile.edit')->with('success', 'Tu información se guardó correctamente.');
+        return to_route('account.profile.edit')->with('success', match ($request->validated('section')) {
+            'private' => 'Tu información privada se guardó correctamente.',
+            'public' => 'Tus datos públicos se guardaron correctamente.',
+            default => 'Tu información se guardó correctamente.',
+        });
     }
 
     public function storePhysicalRevision(
@@ -82,7 +86,7 @@ class AccountProfileController extends Controller
         $service->submit(
             $request->user()->modelProfile,
             $request->user(),
-            $request->validated(),
+            $request->revisionData(),
         );
 
         return to_route('account.profile.edit')->with('success', 'Tu modificación física fue enviada a revisión.');
@@ -145,7 +149,7 @@ class AccountProfileController extends Controller
             $request->string('content')->toString(),
         );
 
-        return to_route('account.profile.edit')->with('success', 'Tu biografía corregida fue enviada a aprobación.');
+        return to_route('account.profile.edit')->with('success', 'Los cambios de tu biografía se guardaron y están pendientes de aprobación.');
     }
 
     public function approvePhysicalRevision(

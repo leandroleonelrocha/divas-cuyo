@@ -79,6 +79,7 @@ Route::middleware(['auth', 'verified', EnsureProfileIsComplete::class])->group(f
     Route::get('/account/statistics', [\App\Http\Controllers\ProfileStatisticsController::class, 'index'])
         ->name('account.statistics');
     Route::get('/account', [AccountController::class, 'dashboard'])->name('account.dashboard');
+    Route::post('/account/profile/resubmit', [AccountController::class, 'resubmitProfile'])->name('account.profile.resubmit');
     Route::get('/account/profile', [AccountProfileController::class, 'edit'])->name('account.profile.edit');
     Route::post('/account/notifications/read', [AccountNotificationController::class, 'markAllRead'])
         ->name('account.notifications.read');
