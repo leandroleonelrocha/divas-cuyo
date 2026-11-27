@@ -2532,3 +2532,13 @@ textarea {
     .profile-measurements-fields,
     .profile-physical-colors { grid-template-columns: 1fr; }
 }
+
+.profile-review-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 20px; }
+.profile-review-actions form { margin: 0; max-width: 100%; }
+.profile-review-actions .account-primary-action,
+.profile-review-actions .account-secondary-action { width: auto; max-width: 100%; min-height: 40px; box-sizing: border-box; padding: 8px 14px; font-size: 14px; line-height: 20px; text-decoration: none; text-align: center; }
+@media (max-width: 480px) {
+    .profile-review-actions { flex-direction: column; align-items: flex-start; }
+    .profile-review-actions .account-primary-action,
+    .profile-review-actions .account-secondary-action { min-height: 44px; }
+}

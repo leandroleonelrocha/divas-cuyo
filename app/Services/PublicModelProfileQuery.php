@@ -105,10 +105,11 @@ class PublicModelProfileQuery
             scheduleLabel: $scheduleLabel,
             rates: $rate,
             videos: $profile->videos()->where('processing_status', 'ready')->where('moderation_status', 'approved')
-                ->whereNotNull('watermarked_at')->whereNotNull('resource_id')->get(['public_token'])
+                ->whereNotNull('watermarked_at')->whereNotNull('resource_id')->get(['public_token', 'duration'])
                 ->map(fn ($video): array => [
                     'url' => route('public.models.videos.file', [$video->public_token, 'video']),
                     'poster' => route('public.models.videos.file', [$video->public_token, 'poster']),
+                    'duration' => $video->duration,
                 ])->all(),
         );
     }

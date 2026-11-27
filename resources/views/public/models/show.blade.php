@@ -141,17 +141,31 @@
         </section>
 
         @if ($publicProfile->videos !== [])
-            <section class="dv-videos" aria-labelledby="videos-title">
-                <h2 id="videos-title">Videos de {{ $publicProfile->stageName }}</h2>
+            <section class="dv-videos" aria-labelledby="videos-title" data-public-videos>
+                <h2 id="videos-title">Videos de {{ $publicProfile->stageName }} <span class="dv-video-count" aria-label="{{ count($publicProfile->videos) }} videos">{{ count($publicProfile->videos) }}</span></h2>
                 <div class="dv-video-grid">
                     @foreach ($publicProfile->videos as $video)
-                        <video controls playsinline preload="none" poster="{{ $video['poster'] }}" aria-label="Video {{ $loop->iteration }} de {{ $publicProfile->stageName }}">
-                            <source src="{{ $video['url'] }}" type="video/mp4">
-                            Tu navegador no permite reproducir este video.
-                        </video>
+                        @php
+                            $seconds = isset($video['duration']) ? max(0, (int) round($video['duration'])) : null;
+                            $duration = $seconds !== null ? sprintf('%d:%02d', intdiv($seconds, 60), $seconds % 60) : '—:—';
+                        @endphp
+                        <button type="button" class="dv-video-card" data-video-url="{{ $video['url'] }}" data-video-poster="{{ $video['poster'] }}" data-video-title="Video {{ $loop->iteration }} de {{ $publicProfile->stageName }}" aria-label="Reproducir video {{ $loop->iteration }} de {{ $publicProfile->stageName }}" aria-haspopup="dialog">
+                            <img src="{{ $video['poster'] }}" alt="" loading="lazy" decoding="async" width="640" height="360">
+                            <span class="dv-video-play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+                            <span class="dv-video-duration" aria-label="Duración">{{ $duration }}</span>
+                        </button>
                     @endforeach
                 </div>
+                <dialog class="dv-video-modal" aria-labelledby="video-modal-title">
+                    <div class="dv-video-modal-header">
+                        <h3 id="video-modal-title">Video de {{ $publicProfile->stageName }}</h3>
+                        <button type="button" class="dv-video-close" aria-label="Cerrar video" autofocus>×</button>
+                    </div>
+                    <video controls playsinline preload="none" aria-labelledby="video-modal-title">Tu navegador no permite reproducir este video.</video>
+                    <p class="dv-video-error" role="status" hidden>No se pudo reproducir el video. Cerrá la ventana e intentá nuevamente.</p>
+                </dialog>
             </section>
+            <script src="{{ asset('js/public-profile-videos.js') }}?v={{ filemtime(public_path('js/public-profile-videos.js')) }}" defer></script>
         @endif
 
         <div class="artist-info-grid artist-panel" id="panel-info" role="tabpanel" aria-labelledby="tab-info" data-panel="info" hidden>
