@@ -529,8 +529,8 @@ class ModelProfileResource extends Resource
     {
         return \Filament\Actions\DeleteAction::make()
             ->label('Eliminar perfil')
-            ->modalHeading('Eliminar perfil definitivamente')
-            ->modalDescription('Se eliminarán el perfil, sus fotos, videos, documentos y registros asociados. La cuenta de acceso se conservará y podrá iniciar una nueva inscripción. Esta acción no se puede deshacer.')
+            ->modalHeading('Eliminar perfil y cuenta definitivamente')
+            ->modalDescription('Se eliminarán definitivamente el perfil, la cuenta de acceso y sus datos asociados. También se eliminarán sus fotos, videos y documentos. La persona ya no podrá ingresar con esta cuenta; para volver deberá registrarse nuevamente. Esta acción no se puede deshacer.')
             ->using(function (ModelProfile $record): bool {
                 app(\App\Services\ModelProfileDeletionService::class)->delete($record, auth()->user());
 

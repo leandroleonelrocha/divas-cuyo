@@ -16,7 +16,7 @@ use Tests\TestCase;
 
 class ModelProfileLifecycleTest extends TestCase
 {
-    public function test_admin_can_delete_profile_from_detail_and_keep_account(): void
+    public function test_admin_can_delete_profile_and_account_from_detail(): void
     {
         Queue::fake();
         $admin = User::factory()->create(['is_admin' => true]);
@@ -30,7 +30,56 @@ class ModelProfileLifecycleTest extends TestCase
 
         $this->assertDatabaseMissing('model_profiles', ['id' => $profile->id]);
         $this->assertDatabaseMissing('model_profile_bios', ['model_profile_id' => $profile->id]);
-        $this->assertSame(AccountEnrollmentState::INCOMPLETE, $owner->fresh()->profile_completion_status);
+        $this->assertDatabaseMissing('users', ['id' => $owner->id]);
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+    }
+
+    public function test_account_deletion_removes_credentials_sessions_and_related_data_only_for_its_owner(): void
+    {
+        Queue::fake();
+        $admin = User::factory()->create(['is_admin' => true]);
+        $owner = User::factory()->withCompletedRegistration()->create();
+        $other = User::factory()->create();
+        $profile = $owner->modelProfile;
+        foreach ([$owner, $other] as $user) {
+            \Illuminate\Support\Facades\Password::createToken($user);
+            \Illuminate\Support\Facades\DB::table('sessions')->insert([
+                'id' => 'session-'.$user->id, 'user_id' => $user->id, 'payload' => '', 'last_activity' => time(),
+            ]);
+            $user->emailVerificationToken()->create([
+                'token_hash' => hash('sha256', 'verify-'.$user->id), 'expires_at' => now()->addHour(),
+            ]);
+        }
+        app(PublicationPaymentService::class)->register($profile, $admin, ['amount' => 100, 'period_days' => 30]);
+        app(ModelProfileDeletionService::class)->delete($profile, $admin);
+        foreach (['sessions', 'policy_acceptances', 'email_verification_tokens'] as $table) {
+            $this->assertDatabaseMissing($table, ['user_id' => $owner->id]);
+        }
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => $owner->email]);
+        $this->assertDatabaseMissing('publication_payments', ['model_profile_id' => $profile->id]);
+        $this->assertDatabaseHas('users', ['id' => $other->id]);
+        $this->assertDatabaseHas('sessions', ['user_id' => $other->id]);
+        $this->assertDatabaseHas('password_reset_tokens', ['email' => $other->email]);
+        $this->assertDatabaseHas('email_verification_tokens', ['user_id' => $other->id]);
+        $this->assertFalse(\Illuminate\Support\Facades\Auth::guard('web')->validate([
+            'email' => $owner->email, 'password' => 'password',
+        ]));
+        // The deleted email is available for a new registration.
+        $replacement = User::factory()->create(['email' => $owner->email]);
+        $this->assertNotSame($owner->id, $replacement->id);
+    }
+
+    public function test_admin_accounts_cannot_be_deleted_via_model_profiles(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $otherAdmin = User::factory()->create(['is_admin' => true]);
+        try {
+            app(ModelProfileDeletionService::class)->delete($otherAdmin->modelProfile, $admin);
+            $this->fail('Administrator deletion should be forbidden.');
+        } catch (AuthorizationException) {
+            $this->assertDatabaseHas('users', ['id' => $otherAdmin->id]);
+            $this->assertDatabaseHas('model_profiles', ['id' => $otherAdmin->modelProfile->id]);
+        }
     }
 
     public function test_cleanup_removes_only_the_deleted_profiles_files(): void
@@ -63,6 +112,7 @@ class ModelProfileLifecycleTest extends TestCase
         Livewire::actingAs($admin)->test(ListModelProfiles::class)
             ->assertTableActionVisible('delete', $profile)->callTableAction('delete', $profile);
         $this->assertDatabaseMissing('model_profiles', ['id' => $profile->id]);
+        $this->assertDatabaseMissing('users', ['id' => $profile->user_id]);
     }
 
     public function test_model_cannot_delete_profile_through_service(): void

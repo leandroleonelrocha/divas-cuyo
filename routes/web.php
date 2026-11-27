@@ -61,6 +61,14 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::post('/logout', LogoutController::class)->middleware('auth')->name('logout');
+
+Route::middleware(['auth', 'verified'])->group(function (): void {
+    Route::get('/account/password', [\App\Http\Controllers\AccountPasswordController::class, 'edit'])
+        ->name('account.password.edit');
+    Route::put('/account/password', [\App\Http\Controllers\AccountPasswordController::class, 'update'])
+        ->middleware('throttle:6,1')->name('account.password.update');
+});
+
 Route::get('/verificar-email', function (Request $request) {
     return view('auth.verification-status', ['email' => $request->user()->email]);
 })->middleware('auth')->name('verification.notice');

@@ -47,10 +47,11 @@
                                     {{ strtoupper(substr($frontUser->name, 0, 1)) }}
                                 @endif
                             </span>
-                            <span>{{ $frontUser->name }}</span>
+                            <span>{{ mb_convert_case($frontUser->name, MB_CASE_TITLE, 'UTF-8') }}</span>
                         </summary>
                         <div class="dc-front-user-menu-panel">
                             <a href="{{ $headerAccountUrl }}">{{ $headerAccountLabel }}</a>
+                            <a href="{{ route('account.password.edit') }}">Cambiar contraseña</a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button type="submit">Cerrar sesión</button>
@@ -64,6 +65,7 @@
                     <div class="dc-front-user-menu-panel">
                         <a href="{{ $homeUrl }}#modelos">Explorar modelos</a>
                         <a href="{{ $headerAccountUrl }}">{{ $headerAccountLabel }}</a>
+                            <a href="{{ route('account.password.edit') }}">Cambiar contraseña</a>
                         <a href="{{ route('terms.show') }}">Términos y condiciones</a>
                     </div>
                 </details>

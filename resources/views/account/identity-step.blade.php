@@ -13,7 +13,7 @@
         <section class="dashboard-welcome">
             <div>
                 <p class="account-eyebrow">Mi perfil</p>
-                <h1>Hola, {{ $profile->name }}</h1>
+                <h1>Hola, {{ mb_convert_case($profile->name, MB_CASE_TITLE, 'UTF-8') }}</h1>
                 <p>Tu acceso al panel está habilitado. El siguiente paso es validar tu identidad.</p>
             </div>
         </section>

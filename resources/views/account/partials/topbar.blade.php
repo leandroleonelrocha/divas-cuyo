@@ -43,10 +43,11 @@
     <span class="account-avatar">{{ mb_strtoupper(mb_substr($label, 0, 1)) }}</span>
     <div class="account-topbar-menu" data-topbar-menu>
         <button type="button" class="account-topbar-toggle" data-topbar-toggle aria-haspopup="menu" aria-expanded="false">
-            <strong>{{ $label }}</strong><span class="account-topbar-caret" aria-hidden="true">⌄</span>
+            <strong>{{ mb_convert_case($label, MB_CASE_TITLE, 'UTF-8') }}</strong><span class="account-topbar-caret" aria-hidden="true">⌄</span>
         </button>
         <div class="account-topbar-dropdown" data-topbar-dropdown role="menu" hidden>
             <a role="menuitem" href="{{ route('account.dashboard') }}">Mi perfil</a>
+            <a role="menuitem" href="{{ route('account.password.edit') }}">Cambiar contraseña</a>
             <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" role="menuitem">Cerrar sesión</button></form>
         </div>
     </div>

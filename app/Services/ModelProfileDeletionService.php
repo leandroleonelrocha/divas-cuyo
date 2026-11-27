@@ -7,6 +7,7 @@ use App\Models\ModelProfile;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Password;
 
 class ModelProfileDeletionService
 {
@@ -26,7 +27,9 @@ class ModelProfileDeletionService
             ]))->all();
 
             $record->delete();
-            $owner->forceFill(['profile_completion_status' => AccountEnrollmentState::INCOMPLETE, 'is_published' => false])->save();
+            Password::deleteToken($owner);
+            DB::table('sessions')->where('user_id', $owner->id)->delete();
+            $owner->delete();
             DeleteModelProfileFiles::dispatch($paths, $documents, $videos)->afterCommit();
         });
     }
