@@ -258,7 +258,7 @@ class ViewModelProfile extends ViewRecord
                 $this->approvePendingAction()
                     ->visible(fn (): bool => app(\App\Services\PendingContentApproval::class)->items($this->getRecord(), auth()->user()) !== []),
                 ...array_map(function ($action) {
-                if (in_array($action->getName(), ['publish', 'unpublish', 'approve', 'reject'], true)) {
+                if (in_array($action->getName(), ['publish', 'unpublish', 'approve', 'reject', 'inviteAccount'], true)) {
                     return $action;
                 }
                 return $action->hidden(fn () => (string) $this->activeRelationManager !== match ($action->getName()) {

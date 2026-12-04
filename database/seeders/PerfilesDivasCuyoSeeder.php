@@ -61,7 +61,26 @@ class PerfilesDivasCuyoSeeder extends Seeder
         }
 
         $stageName = $this->uniqueStageName(trim((string) ($row['Título del perfil'] ?? $row['Nombre'] ?? '')));
-        $email = Str::slug($stageName).'@divascuyo.test';
+        $placeholderEmail = Str::slug($stageName).'@divascuyo.test';
+        $explicitEmail = Str::lower(trim((string) ($row['Email'] ?? '')));
+        if ($explicitEmail !== '' && ! filter_var($explicitEmail, FILTER_VALIDATE_EMAIL)) {
+            throw new \InvalidArgumentException('Email inválido para el perfil '.$stageName);
+        }
+        $email = $explicitEmail ?: $placeholderEmail;
+        $existingAccount = User::query()->where('email', $email)->first();
+        $placeholderAccount = $explicitEmail !== ''
+            ? User::query()->where('email', $placeholderEmail)->first() : null;
+        if ($existingAccount?->isAdmin() || $placeholderAccount?->isAdmin()
+            || ($existingAccount && $placeholderAccount && ! $existingAccount->is($placeholderAccount))
+            || ($explicitEmail !== '' && $existingAccount?->modelProfile
+                && $existingAccount->modelProfile->stage_name !== $stageName)) {
+            throw new \RuntimeException('El correo de '.$stageName.' ya pertenece a otra cuenta. No se modificó su vinculación.');
+        }
+        if ($placeholderAccount && ! $existingAccount) {
+            $placeholderAccount->emailVerificationToken()->delete();
+            \Illuminate\Support\Facades\Password::deleteToken($placeholderAccount);
+            $placeholderAccount->forceFill(['email' => $email, 'email_verified_at' => null])->save();
+        }
         $phone = $this->cleanPhone($row['WhatsApp'] ?? $row['Teléfono'] ?? null) ?? 'No publicado';
         [$province, $locality, $zone] = $this->resolveLocation($row);
         // users.location es NOT NULL: etiqueta genérica, nunca dirección exacta.
@@ -78,7 +97,7 @@ class PerfilesDivasCuyoSeeder extends Seeder
             ],
         );
         $user->forceFill([
-            'email_verified_at' => $user->email_verified_at ?? now(),
+            'email_verified_at' => $explicitEmail !== '' ? $user->email_verified_at : ($user->email_verified_at ?? now()),
             'is_published' => true,
             // Estos perfiles provienen de una base ya aprobada, no del onboarding.
             'profile_completion_status' => 'active',
@@ -133,6 +152,10 @@ class PerfilesDivasCuyoSeeder extends Seeder
         $profile->forceFill(['current_bio_id' => $bio->id])->save();
 
         $profile->services()->sync($this->serviceIds($row));
+
+        if ($explicitEmail !== '') {
+            app(\App\Services\AccountInvitationService::class)->send($user);
+        }
     }
 
     private function uniqueStageName(string $base): string

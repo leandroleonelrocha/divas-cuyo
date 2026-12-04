@@ -41,3 +41,14 @@ docker compose exec app php artisan queue:failed
 
 Revisar y corregir la causa antes de reintentar un trabajo fallido con
 `php artisan queue:retry <id>` (o el equivalente con `docker compose exec app`).
+
+
+## Acceso de cuentas importadas
+
+Al importar un perfil con `Email` real en `PerfilesDivasCuyoSeeder`, se encola una invitación si la cuenta todavía no verificó el correo. Los correos ficticios `.test` y las cuentas verificadas no reciben invitaciones. Repetir la importación no reenvía una invitación vigente.
+
+El enlace dura 48 horas y permite elegir una contraseña y verificar el correo en un único paso. Abrirlo no activa la cuenta: se requiere enviar el formulario. Se guarda solamente el hash del token en `account_invitations`, vinculado al usuario y al correo invitado. Cambiar ese correo, reenviar la invitación o usar el enlace lo invalida.
+
+Para las cuentas ya importadas, desde **Modelos → ficha → Moderación → Enviar invitación de acceso** se puede enviar o renovar el enlace sin ejecutar nuevamente el seeder ni sobrescribir el perfil. La acción también está disponible en el listado. Solo aparece para cuentas de modelo con correo real sin verificar.
+
+La migración `2026_12_03_000001_create_account_invitations_table.php` debe aplicarse antes de usar este flujo. Se requiere el envío de correo configurado y el worker de la cola `default` funcionando. Si una cuenta invitada utiliza “Olvidé mi contraseña”, completar el formulario con un token de recuperación válido también verifica el correo al que está vinculada la invitación y la consume. La recuperación de cuentas sin invitación no cambia su estado de verificación.

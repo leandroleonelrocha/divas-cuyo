@@ -47,6 +47,10 @@ Route::middleware(RequireLegalAcceptance::class)->group(function (): void {
 });
 
 Route::middleware('guest')->group(function (): void {
+    Route::get('/activar-cuenta/{token}', [\App\Http\Controllers\Auth\AccountInvitationController::class, 'show'])
+        ->middleware('throttle:30,1')->name('account.invitation.show');
+    Route::post('/activar-cuenta/{token}', [\App\Http\Controllers\Auth\AccountInvitationController::class, 'accept'])
+        ->middleware('throttle:6,1')->name('account.invitation.accept');
     Route::get('/registro', [RegistrationController::class, 'show'])->name('register.show');
     Route::post('/registro', [RegistrationController::class, 'store'])->name('register.store');
     Route::get('/registro/pendiente', [RegistrationController::class, 'pending'])->name('registration.pending');

@@ -541,6 +541,18 @@ class ModelProfileResource extends Resource
     public static function moderationActions(): array
     {
         return [
+            Action::make('inviteAccount')
+                ->label('Enviar invitación de acceso')
+                ->authorize('update')
+                ->requiresConfirmation()
+                ->modalDescription('Se enviará un enlace al correo de la cuenta para elegir una contraseña y verificar el correo. El enlace anterior, si existe, dejará de ser válido.')
+                ->visible(fn (ModelProfile $record): bool => $record->user !== null
+                    && ! $record->user->hasVerifiedEmail() && ! $record->user->isAdmin()
+                    && ! str_ends_with(strtolower($record->user->email), '.test'))
+                ->action(function (ModelProfile $record): void {
+                    app(\App\Services\AccountInvitationService::class)->send($record->user, resend: true);
+                })
+                ->successNotificationTitle('Invitación enviada a la cola de correo'),
             Action::make('registerPayment')
                 ->visible(fn (ModelProfile $record): bool => $record->user?->profile_completion_status === AccountEnrollmentState::ACTIVE
                     && $record->identity_status === 'approved'
