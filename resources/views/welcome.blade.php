@@ -79,7 +79,7 @@
             <p class="spotlight-empty">Todavía no hay perfiles destacados. Volvé pronto a descubrir a las primeras divas.</p>
           @endif
         </div>
-        <a class="see-all" href="#modelos"><span aria-hidden="true">•••</span>Ver todas<br>las divas</a>
+        {{-- <a class="see-all" href="#modelos"><span aria-hidden="true">•••</span>Ver todas<br>las divas</a> --}}
       </div>
     </section>
 
@@ -117,7 +117,6 @@
 
       <p class="storage-note" id="storage-note" role="status" hidden>Los favoritos se conservarán solo mientras esta página esté abierta: el almacenamiento del navegador no está disponible.</p>
     </section>
-    <section class="shell join-banner"><div><p class="eyebrow">CONVIERTETE EN DIVA</p><h3>No publicas en Divas Cuyo.</h3><h3 class="join-grow">¡Creces en Divas Cuyo!</h3></div><a class="primary-button" href="{{ auth()->check() ? route('account.dashboard') : route('register.show') }}">{{ auth()->check() ? 'Mi cuenta' : 'Sumarme a Divas Cuyo' }} <span aria-hidden="true">↗</span></a></section>
     <section class="sponsor-section" aria-labelledby="sponsor-title">
       <div class="shell sponsor-inner">
         <h2 class="eyebrow" id="sponsor-title">EXPERIENCIAS DE NUESTRAS CHICAS PUBLICADAS</h2>
@@ -141,6 +140,7 @@
         </div>
       </div>
     </section>
+    <section class="shell join-banner"><div><p class="eyebrow">CONVIERTETE EN DIVA</p><h3>No publicas en Divas Cuyo.</h3><h3 class="join-grow">¡Creces en Divas Cuyo!</h3></div><a class="primary-button" href="{{ auth()->check() ? route('account.dashboard') : route('register.show') }}">{{ auth()->check() ? 'Mi cuenta' : 'Sumarme a Divas Cuyo' }} <span aria-hidden="true">↗</span></a></section>
   </main>
   <footer class="shell"><span>© {{ date('Y') }} <strong>DIVAS CUYO</strong> · Comunidad de modelos</span><a href="{{ route('terms.show') }}">Términos y condiciones ↗</a></footer>
 </body>
