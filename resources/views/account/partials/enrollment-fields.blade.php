@@ -96,7 +96,7 @@
 
                 <label class="registration-consent">
                     <input type="checkbox" name="terms_accepted" value="1" required>
-                    <span>Leí y acepto los <a href="{{ route('terms.show') }}">términos y condiciones de permanencia y uso de imagen de Divas Cuyo</a>. <x-account.required-field /></span>
+                    <span>Leí y acepto los <a href="{{ route('terms.show') }}">términos y condiciones de admisión, publicación, permanencia y uso de imagen de Divas Cuyo</a>. <x-account.required-field /></span>
                 </label>
                 @error('terms_accepted')<p class="registration-error" role="alert">{{ $message }}</p>@enderror
 

@@ -1986,6 +1986,32 @@ textarea {
   margin: 12px 0;
 }
 
+.legal-brand {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.legal-document ul {
+  margin: 12px 0;
+  padding-left: 22px;
+}
+
+.legal-document li {
+  margin: 6px 0;
+}
+
+.legal-signature {
+  margin-top: 30px;
+}
+
+.legal-motto {
+  font-style: italic;
+  color: var(--color-text);
+}
+
 .legal-important {
   padding: 12px 16px;
   border-left: 4px solid #d71920;
