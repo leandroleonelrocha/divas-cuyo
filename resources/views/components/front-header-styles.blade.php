@@ -14,7 +14,6 @@
   .dc-front-nav-item { display:flex; align-items:center; gap:11px; color:inherit; text-decoration:none; transition:color 160ms ease; }
   .dc-front-nav-item:hover { color:#f04a50; }
   .dc-front-nav-icon { color:#d71920; font-size:25px; }
-  .dc-front-nav-icon svg { display:block; }
   .dc-front-create { padding:13px 22px; color:#fff; background:#d71920; border-radius:13px; text-decoration:none; }
   .dc-front-create:hover { color:#fff; background:#b9141a; }
   .dc-front-user-menu { position:relative; }
@@ -30,6 +29,10 @@
   .dc-front-header a:focus-visible, .dc-front-user-menu summary:focus-visible, .dc-front-user-menu button:focus-visible, .dc-front-province:focus-visible { outline:3px solid #f04a50; outline-offset:4px; }
   .public-model-page .dc-front-header-wrap { margin-right:-16px; margin-left:-16px; }
 
+  .dc-front-telegram-float { position:fixed; right:max(20px, env(safe-area-inset-right)); bottom:max(20px, env(safe-area-inset-bottom)); z-index:60; display:grid; place-items:center; width:56px; height:56px; color:#fff; background:#d71920; border-radius:50%; box-shadow:0 10px 24px rgba(0,0,0,.35); transition:transform .15s ease, background .15s ease; }
+  .dc-front-telegram-float:hover { color:#fff; background:#b9141a; transform:translateY(-2px); }
+  .dc-front-telegram-float:focus-visible { outline:3px solid #f04a50; outline-offset:4px; }
+
   @media (max-width:1100px) {
     .dc-front-navigation { gap:24px; font-size:15px; }
   }
@@ -43,11 +46,11 @@
     .dc-front-navigation { gap:14px; font-size:0; }
     .dc-front-province { max-width:150px; padding:8px 30px 8px 12px; font-size:13px; }
     .dc-front-nav-icon, .dc-front-star, .dc-front-menu { font-size:23px; }
-    .dc-front-telegram .dc-front-nav-icon svg { width:23px; height:23px; }
     .dc-front-create { padding:10px 13px; font-size:13px; }
+    .dc-front-telegram-float { right:14px; bottom:max(14px, env(safe-area-inset-bottom)); width:48px; height:48px; }
   }
 
   @media (prefers-reduced-motion:reduce) {
-    .dc-front-header a, .dc-front-user-menu button { transition:none; }
+    .dc-front-header a, .dc-front-user-menu button, .dc-front-telegram-float { transition:none; }
   }
 </style>

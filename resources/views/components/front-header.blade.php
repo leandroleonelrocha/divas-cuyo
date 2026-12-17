@@ -31,7 +31,6 @@
                 {{-- <a class="dc-front-nav-item" href="{{ $onHome ? '#novedades' : $homeUrl.'#novedades' }}"><span class="dc-front-nav-icon" aria-hidden="true">ϟ</span><span>Novedades</span></a> --}}
                 <a class="dc-front-nav-item" href="{{ $onHome ? '#modelos' : $homeUrl.'#modelos' }}"><span class="dc-front-nav-icon" aria-hidden="true">◇</span><span>Modelos</span></a>
                 <a class="dc-front-nav-item" href="{{ $onHome ? '#destacadas' : $homeUrl.'#destacadas' }}"><span class="dc-front-nav-icon" aria-hidden="true">☆</span><span>Destacadas</span></a>
-                <a class="dc-front-nav-item dc-front-telegram" href="{{ $telegramUrl }}" target="_blank" rel="noopener noreferrer"><span class="dc-front-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor" focusable="false"><path d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.87.2 1.54 1.73z"/></svg></span><span>Telegram</span></a>
                 @if (auth()->guest())
                     <a class="dc-front-create" href="{{ route('register.show') }}">Crear perfil</a>
                 @else
@@ -66,7 +65,6 @@
                     <summary class="dc-front-menu" aria-label="Abrir menú">☰</summary>
                     <div class="dc-front-user-menu-panel">
                         <a href="{{ $homeUrl }}#modelos">Explorar modelos</a>
-                        <a href="{{ $telegramUrl }}" target="_blank" rel="noopener noreferrer">Canal de Telegram ↗</a>
                         <a href="{{ $headerAccountUrl }}">{{ $headerAccountLabel }}</a>
                             <a href="{{ route('account.password.edit') }}">Cambiar contraseña</a>
                         <a href="{{ route('terms.show') }}">Términos y condiciones</a>
@@ -76,3 +74,6 @@
         </div>
     </header>
 </div>
+<a class="dc-front-telegram-float" href="{{ $telegramUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Ir al canal de Telegram">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true" focusable="false"><path d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.87.2 1.54 1.73z"/></svg>
+</a>
