@@ -31,6 +31,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Divas Cuyo')
             ->brandLogo(fn () => view('components.admin-home-brand'))
             ->brandLogoHeight('2.25rem')
+            ->favicon(asset('favicon.ico'))
             ->colors([
                 'primary' => Color::Amber,
             ])

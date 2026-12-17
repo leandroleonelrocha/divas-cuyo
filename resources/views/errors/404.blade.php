@@ -6,6 +6,9 @@
     <title>Página no encontrada · Divas Cuyo</title>
     @vite('resources/css/styles.css')
     @include('components.front-header-styles')
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ asset('favicon-192.png') }}" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 </head>
 <body class="account-page public-model-page">
 <a class="public-profile-skip-link" href="#contenido-principal">Saltar al contenido principal</a>

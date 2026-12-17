@@ -6,6 +6,9 @@
     <title>Términos y condiciones de admisión, publicación, permanencia y uso de imagen · Divas Cuyo</title>
     @vite('resources/css/styles.css')
     <script src="{{ asset('js/legal-access-navigation.js') }}" defer></script>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ asset('favicon-192.png') }}" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 </head>
 <body class="registration-page">
     <header class="registration-header">

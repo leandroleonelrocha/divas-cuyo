@@ -6,6 +6,9 @@
     <title>Verificación · Divas Cuyo</title>
     @vite('resources/css/styles.css')
     <script src="{{ asset('js/notifications.js') }}" defer></script>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ asset('favicon-192.png') }}" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 </head>
 <body class="registration-page">
     <header class="registration-header">

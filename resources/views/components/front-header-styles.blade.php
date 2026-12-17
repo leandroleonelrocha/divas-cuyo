@@ -29,9 +29,9 @@
   .dc-front-header a:focus-visible, .dc-front-user-menu summary:focus-visible, .dc-front-user-menu button:focus-visible, .dc-front-province:focus-visible { outline:3px solid #f04a50; outline-offset:4px; }
   .public-model-page .dc-front-header-wrap { margin-right:-16px; margin-left:-16px; }
 
-  .dc-front-telegram-float { position:fixed; right:max(20px, env(safe-area-inset-right)); bottom:max(20px, env(safe-area-inset-bottom)); z-index:60; display:grid; place-items:center; width:56px; height:56px; color:#fff; background:#d71920; border-radius:50%; box-shadow:0 10px 24px rgba(0,0,0,.35); transition:transform .15s ease, background .15s ease; }
-  .dc-front-telegram-float:hover { color:#fff; background:#b9141a; transform:translateY(-2px); }
-  .dc-front-telegram-float:focus-visible { outline:3px solid #f04a50; outline-offset:4px; }
+  .dc-front-telegram-float { position:fixed; right:max(20px, env(safe-area-inset-right)); bottom:max(20px, env(safe-area-inset-bottom)); z-index:60; display:grid; place-items:center; width:56px; height:56px; color:#fff; background:#2AABEE; border-radius:50%; box-shadow:0 10px 24px rgba(0,0,0,.35); transition:transform .15s ease, background .15s ease; }
+  .dc-front-telegram-float:hover { color:#fff; background:#229ED9; transform:translateY(-2px); }
+  .dc-front-telegram-float:focus-visible { outline:3px solid #2AABEE; outline-offset:4px; }
 
   @media (max-width:1100px) {
     .dc-front-navigation { gap:24px; font-size:15px; }

@@ -8,6 +8,9 @@
     <title>{{ $denied ? 'Acceso denegado' : 'Aviso legal' }} · Divas Cuyo</title>
     <link rel="stylesheet" href="{{ asset('css/model-home.css') }}">
     <link rel="stylesheet" href="{{ asset('css/legal-access.css') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ asset('favicon-192.png') }}" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 </head>
 <body class="model-home legal-access">
 <main class="legal-access-card" aria-labelledby="legal-title">

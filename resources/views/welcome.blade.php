@@ -11,6 +11,9 @@
   <script src="{{ asset('js/model-home.js') }}?v={{ filemtime(public_path('js/model-home.js')) }}" defer></script>
   <script src="{{ asset('js/home-fire.js') }}?v={{ filemtime(public_path('js/home-fire.js')) }}" defer></script>
     <script src="{{ asset('js/legal-access-navigation.js') }}" defer></script>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ asset('favicon-192.png') }}" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 </head>
 <body class="model-home">
   <a class="skip-link" href="#modelos">Saltar a los perfiles</a>

@@ -6,6 +6,9 @@
     <title>Perfil incompleto · Divas Cuyo</title>
     @vite('resources/css/styles.css')
     <script src="{{ asset('js/form-submit-loading.js') }}" defer></script>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ asset('favicon-192.png') }}" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 </head>
 <body class="account-page registration-enrollment enrollment-page">
 <main class="account-shell account-incomplete" id="contenido-principal">

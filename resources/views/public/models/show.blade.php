@@ -15,6 +15,9 @@
     <script src="{{ asset('js/profile-statistics.js') }}" defer
         data-session-url="{{ route('statistics.session') }}"
         data-event-url="{{ route('statistics.record', ['slug' => basename(parse_url($publicProfile->canonicalUrl, PHP_URL_PATH))]) }}"></script>
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+        <link rel="icon" href="{{ asset('favicon-192.png') }}" type="image/png" sizes="192x192">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 </head>
 <body class="model-home model-profile-page">
 <a class="public-profile-skip-link" href="#contenido-principal">Saltar al contenido principal</a>

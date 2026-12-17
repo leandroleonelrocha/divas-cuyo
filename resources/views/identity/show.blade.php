@@ -9,6 +9,9 @@
     <script src="{{ asset('js/notifications.js') }}" defer></script>
     <script src="{{ asset('js/account-confirm.js') }}?v={{ filemtime(public_path('js/account-confirm.js')) }}" defer></script>
     <script src="{{ asset('js/identity-documents.js') }}?v={{ filemtime(public_path('js/identity-documents.js')) }}" defer></script>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ asset('favicon-192.png') }}" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 </head>
 <body class="account-mobile-navigation account-page account-dashboard-page">
 @php
